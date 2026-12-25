@@ -22,10 +22,14 @@ public class MainActivity extends Activity {
         LinearLayout root=new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);root.setGravity(Gravity.CENTER);
         root.setPadding(14,14,14,10);root.setBackgroundColor(Color.rgb(20,39,20));
+        ImageView logo=new ImageView(this);logo.setImageResource(com.oneplus.snake.R.drawable.game_logo);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams logoParams=new LinearLayout.LayoutParams(112,112);
+        logoParams.gravity=Gravity.CENTER;root.addView(logo,logoParams);
         TextView title=new TextView(this);title.setText("ONEPLUS  •  SNAKE XENZIA");
-        title.setTextColor(Color.rgb(220,240,160));title.setTextSize(21);
+        title.setTextColor(Color.rgb(220,240,160));title.setTextSize(18);
         title.setGravity(Gravity.CENTER);title.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);
-        root.addView(title,new LinearLayout.LayoutParams(-1,52));
+        root.addView(title,new LinearLayout.LayoutParams(-1,38));
         LinearLayout stats=new LinearLayout(this);stats.setGravity(Gravity.CENTER);
         score=stat("SCORE  0");best=stat("BEST  "+prefs.getInt("best",0));
         stats.addView(score,new LinearLayout.LayoutParams(0,44,1));
