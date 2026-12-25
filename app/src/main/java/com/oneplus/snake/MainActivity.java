@@ -43,7 +43,7 @@ public class MainActivity extends Activity {
         Button start=button("START"),pause=button("PAUSE"),restart=button("RESTART");
         actions.addView(start);actions.addView(pause);actions.addView(restart);root.addView(actions);
         TextView hint=new TextView(this);
-        hint.setText("TOUCH ANY DIRECTION  •  360° STEERING  •  TUNNELS ON");
+        hint.setText("TAP TO TURN 90°  •  FOUR-DIRECTION PLAY  •  TUNNELS ON");
         hint.setTextColor(Color.rgb(128,180,210));hint.setTextSize(10);
         hint.setGravity(Gravity.CENTER);hint.setPadding(0,12,0,2);root.addView(hint);
         // Show an arcade-style welcome screen before entering the game.
@@ -66,7 +66,7 @@ public class MainActivity extends Activity {
         introTitle.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);
         intro.addView(introTitle);
         TextView introSub=new TextView(this);
-        introSub.setText("THE CLASSIC SNAKE ARCADE\n360° TOUCH • GROW • SURVIVE");
+        introSub.setText("THE CLASSIC SNAKE ARCADE\nTAP TO TURN • GROW • SURVIVE");
         introSub.setTextColor(Color.rgb(185,205,225));
         introSub.setTextSize(13);
         introSub.setGravity(Gravity.CENTER);
@@ -99,12 +99,13 @@ public class MainActivity extends Activity {
         final int COLS=20,ROWS=24;
         ArrayList<PointF> body=new ArrayList<>();
         PointF food=new PointF();
-        float cell,ox,oy,bw,bh,headX,headY,angle=0,speed=4.0f,segmentGap=0;
+        float cell,ox,oy,bw,bh,headX,headY,segmentGap=0;
+        int dirX=1,dirY=0,growBy=0;
         int scoreValue=0,bestValue;
         boolean running=false,paused=false,dead=false;
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
         Handler handler=new Handler();Random random=new Random();
-        Runnable loop=new Runnable(){public void run(){if(running&&!paused&&!dead){step();invalidate();handler.postDelayed(this,Math.max(35,75-scoreValue/50*3));}}};
+        Runnable loop=new Runnable(){public void run(){if(running&&!paused&&!dead){step();invalidate();handler.postDelayed(this,Math.max(85,145-scoreValue/50*4));}}};
         GameView(Context c){super(c);setLayerType(View.LAYER_TYPE_SOFTWARE,null);bestValue=prefs.getInt("best",0);}
         @Override protected void onSizeChanged(int w,int h,int ow,int oh){
             cell=Math.min(w/(float)COLS,h/(float)ROWS);bw=COLS*cell;bh=ROWS*cell;
@@ -112,32 +113,31 @@ public class MainActivity extends Activity {
             if(body.isEmpty())reset();
         }
         void reset(){
-            handler.removeCallbacks(loop);body.clear();scoreValue=0;angle=0;
-            headX=ox+bw*.43f;headY=oy+bh*.5f;
-            for(int i=0;i<5;i++)body.add(new PointF(headX-i*segmentGap,headY));
+            handler.removeCallbacks(loop);body.clear();scoreValue=0;dirX=1;dirY=0;growBy=0;
+            headX=ox+cell*8.5f;headY=oy+cell*12.5f;
+            for(int i=0;i<5;i++)body.add(new PointF(headX-i*cell,headY));
             running=false;paused=false;dead=false;placeFood();updateStats(0,bestValue);invalidate();
         }
         void start(){if(dead)reset();if(!running||paused){running=true;paused=false;handler.removeCallbacks(loop);handler.post(loop);}invalidate();}
         void pause(){if(running&&!dead){paused=!paused;if(paused)handler.removeCallbacks(loop);else handler.post(loop);}invalidate();}
         void placeFood(){
-            food.set(ox+cell*(1+random.nextInt(COLS-2)),oy+cell*(1+random.nextInt(ROWS-2)));
+            food.set(ox+cell*(1.5f+random.nextInt(COLS-2)),oy+cell*(1.5f+random.nextInt(ROWS-2)));
         }
         void step(){
-            headX+=Math.cos(angle)*speed;headY+=Math.sin(angle)*speed;
-            if(headX<ox)headX=ox+bw;if(headX>=ox+bw)headX=ox;
-            if(headY<oy)headY=oy+bh;if(headY>=oy+bh)headY=oy;
-            PointF previous=body.get(0);body.set(0,new PointF(headX,headY));
-            for(int i=1;i<body.size();i++){
-                PointF cur=body.get(i),lead=body.get(i-1);
-                float dx=lead.x-cur.x,dy=lead.y-cur.y;
-                float d=(float)Math.hypot(dx,dy);
-                if(d>segmentGap){cur.x+=dx/d*(d-segmentGap);cur.y+=dy/d*(d-segmentGap);}
+            headX+=dirX*cell;headY+=dirY*cell;
+            if(headX<ox+cell)headX=ox+bw-cell;
+            if(headX>=ox+bw-cell)headX=ox+cell;
+            if(headY<oy+cell)headY=oy+bh-cell;
+            if(headY>=oy+bh-cell)headY=oy+cell;
+            for(int i=0;i<body.size()-1;i++){
+                PointF q=body.get(i);
+                if(Math.hypot(headX-q.x,headY-q.y)<cell*.4f){die();return;}
             }
-            for(int i=5;i<body.size();i++){PointF q=body.get(i);if(Math.hypot(headX-q.x,headY-q.y)<cell*.48f){die();return;}}
-            if(Math.hypot(headX-food.x,headY-food.y)<cell*.62f){
-                scoreValue+=10;bestValue=Math.max(bestValue,scoreValue);
+            body.add(0,new PointF(headX,headY));
+            if(growBy>0)growBy--;else body.remove(body.size()-1);
+            if(Math.hypot(headX-food.x,headY-food.y)<cell*.55f){
+                scoreValue+=10;bestValue=Math.max(bestValue,scoreValue);growBy+=2;
                 prefs.edit().putInt("best",bestValue).apply();
-                PointF tail=body.get(body.size()-1);body.add(new PointF(tail.x,tail.y));
                 placeFood();updateStats(scoreValue,bestValue);
             }
         }
@@ -165,11 +165,11 @@ public class MainActivity extends Activity {
                 p.setTextSize(cell*.58f);if(!dead)c.drawText("TAP TO TURN",getWidth()/2f,getHeight()/2f+cell*1.5f,p);}
         }
         @Override public boolean onTouchEvent(MotionEvent e){
-            if(e.getAction()==MotionEvent.ACTION_DOWN||e.getAction()==MotionEvent.ACTION_MOVE){
-                float tx=e.getX(),ty=e.getY();
-                float dx=tx-headX,dy=ty-headY;
-                if(Math.hypot(dx,dy)>cell*.35f)angle=(float)Math.atan2(dy,dx);
-                if(e.getAction()==MotionEvent.ACTION_DOWN&&!running&&!dead)start();
+            if(e.getAction()==MotionEvent.ACTION_DOWN){
+                if(!running&&!dead){start();return true;}
+                // One tap rotates clockwise by 90 degrees.
+                int nextX=-dirY,nextY=dirX;
+                dirX=nextX;dirY=nextY;
                 return true;
             }
             return true;
