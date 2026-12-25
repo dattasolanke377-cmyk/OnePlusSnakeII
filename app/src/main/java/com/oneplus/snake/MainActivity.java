@@ -103,7 +103,7 @@ public class MainActivity extends Activity {
             p.setColor(GREEN);c.drawRect(ox+2,oy+2,ox+COLS*cell-2,oy+ROWS*cell-2,p);
             p.setColor(DARK);c.drawRect(ox+food.x*cell+cell*.2f,oy+food.y*cell+cell*.2f,ox+(food.x+1)*cell-cell*.2f,oy+(food.y+1)*cell-cell*.2f,p);
             for(int i=snake.size()-1;i>=0;i--){Point q=snake.get(i);p.setColor(i==0?HEAD:DARK);float pad=cell*.09f;c.drawRect(ox+q.x*cell+pad,oy+q.y*cell+pad,ox+(q.x+1)*cell-pad,oy+(q.y+1)*cell-pad,p);}
-            if(!running){p.setColor(Color.rgb(30,55,15));p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);p.setTextSize(cell*1.25f);String label=dead?"GAME OVER":(paused?"PAUSED":"ONEPLUS SNAKE II");c.drawText(label,getWidth()/2f,getHeight()/2f,p);p.setTextSize(cell*.65f);if(!dead)c.drawText(paused?"TAP START TO RESUME":"TAP START TO PLAY",getWidth()/2f,getHeight()/2f+cell*1.6f,p);}
+            if(!running){p.setColor(Color.rgb(30,55,15));p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.create(Typeface.MONOSPACE,Typeface.BOLD));p.setTextSize(cell*1.25f);String label=dead?"GAME OVER":(paused?"PAUSED":"ONEPLUS SNAKE II");c.drawText(label,getWidth()/2f,getHeight()/2f,p);p.setTextSize(cell*.65f);if(!dead)c.drawText(paused?"TAP START TO RESUME":"TAP START TO PLAY",getWidth()/2f,getHeight()/2f+cell*1.6f,p);}
         }
         @Override public boolean onTouchEvent(android.view.MotionEvent e){
             if(e.getAction()==MotionEvent.ACTION_DOWN){downX=e.getX();downY=e.getY();return true;}
